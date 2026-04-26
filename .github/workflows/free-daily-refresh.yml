@@ -1,0 +1,103 @@
+name: Free Daily Refresh
+
+on:
+  schedule:
+    - cron: "35 23 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: free-daily-refresh
+  cancel-in-progress: false
+
+jobs:
+  refresh-and-publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+      SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+      SUPABASE_STORAGE_BUCKET: ${{ secrets.SUPABASE_STORAGE_BUCKET }}
+      SUPABASE_STATE_BUCKET: ${{ secrets.SUPABASE_STATE_BUCKET }}
+      PYTHONUTF8: "1"
+      TZ: Asia/Tokyo
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install project
+        run: python -m pip install -e .
+
+      - name: Derive schedule dates
+        shell: bash
+        run: |
+          echo "AS_OF_DATE=$(date +%F)" >> "$GITHUB_ENV"
+          echo "STATE_BUCKET=${SUPABASE_STATE_BUCKET:-$SUPABASE_STORAGE_BUCKET}" >> "$GITHUB_ENV"
+
+      - name: Download previous runtime state
+        run: >
+          python -m pachislot_predictor download-supabase
+          --file output/runtime_state.zip
+          --object-path state/runtime_state.zip
+          --bucket "$STATE_BUCKET"
+          --if-missing skip
+
+      - name: Restore runtime state
+        shell: bash
+        run: |
+          if [ -f output/runtime_state.zip ]; then
+            python -m pachislot_predictor restore-runtime-state --input output/runtime_state.zip
+          else
+            echo "No prior runtime_state.zip found."
+          fi
+
+      - name: Refresh payload
+        run: >
+          python -m pachislot_predictor refresh-app-payload
+          --as-of-date "$AS_OF_DATE"
+          --source-lag-days 1
+          --sync-window-days 3
+          --output output/pachislot_payload.json
+          --summary-json output/daily_refresh_summary.json
+
+      - name: Bundle runtime state
+        run: >
+          python -m pachislot_predictor bundle-runtime-state
+          --output output/runtime_state.zip
+
+      - name: Upload runtime state
+        run: >
+          python -m pachislot_predictor upload-supabase
+          --file output/runtime_state.zip
+          --object-path state/runtime_state.zip
+          --bucket "$STATE_BUCKET"
+          --content-type application/zip
+          --cache-control no-store
+          --summary-json output/state_publish_summary.json
+
+      - name: Upload public payload
+        run: >
+          python -m pachislot_predictor upload-supabase
+          --file output/pachislot_payload.json
+          --object-path payload/pachislot_payload.json
+          --bucket "$SUPABASE_STORAGE_BUCKET"
+          --content-type application/json
+          --cache-control public,\ max-age=300
+          --summary-json output/payload_publish_summary.json
+
+      - name: Upload debug artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: free-daily-refresh-output
+          path: |
+            output/daily_refresh_summary.json
+            output/state_publish_summary.json
+            output/payload_publish_summary.json
+            output/pachislot_payload.json

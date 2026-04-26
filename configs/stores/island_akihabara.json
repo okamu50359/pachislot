@@ -1,0 +1,58 @@
+{
+  "store_id": "island_akihabara",
+  "display_name": "アイランド秋葉原店",
+  "manager_keywords": ["新店長", "店長就任", "店長就任日", "異動", "新体制"],
+  "position_biases": {
+    "corner": 0.62,
+    "walkway": 0.57,
+    "main_island": 0.51
+  },
+  "preferred_weight_profile": "machine_heavy",
+  "preferred_history_window_days": 60,
+  "machine_theory_strength": 0.0,
+  "diversity_penalty_strength": 0.0,
+  "seat_sources": [
+    {
+      "type": "slo_navi",
+      "hall_id": "11281"
+    },
+    {
+      "type": "min_repo",
+      "tag_url": "https://min-repo.com/tag/%e3%82%a2%e3%82%a4%e3%83%a9%e3%83%b3%e3%83%89%e7%a7%8b%e8%91%89%e5%8e%9f%e5%ba%97/",
+      "max_pages": 5
+    }
+  ],
+  "event_sources": [
+    {
+      "type": "ps_datacloud_schedule",
+      "url": "https://www.ps-datacloud.com/schedule/%E3%82%A2%E3%82%A4%E3%83%A9%E3%83%B3%E3%83%89%E7%A7%8B%E8%91%89%E5%8E%9F%E5%BA%97-118/"
+    },
+    {
+      "type": "calendar_rules"
+    }
+  ],
+  "notes": [
+    "6のつく日、20日、月末最終日を初期強日として扱う",
+    "キャラ誕や祝日関連はイベントCSV側で補完する"
+  ],
+  "calendar_rules": [
+    {
+      "name": "6のつく日",
+      "event_type": "old_event_day",
+      "prior_strength": 0.76,
+      "condition": { "day_of_month": [6, 16, 26] }
+    },
+    {
+      "name": "20日",
+      "event_type": "monthly_feature_day",
+      "prior_strength": 0.70,
+      "condition": { "day_of_month": [20] }
+    },
+    {
+      "name": "月末最終日",
+      "event_type": "monthly_feature_day",
+      "prior_strength": 0.74,
+      "condition": { "last_day_of_month": true }
+    }
+  ]
+}

@@ -1,0 +1,105 @@
+{
+  "store_id": "espace_ueno_shinkan",
+  "display_name": "エスパス日拓上野新館",
+  "manager_keywords": [
+    "新店長",
+    "店長就任",
+    "店長就任日",
+    "異動",
+    "新体制"
+  ],
+  "position_biases": {
+    "corner": 0.60,
+    "walkway": 0.56,
+    "main_island": 0.52
+  },
+  "preferred_weight_profile": "machine_answer_combo",
+  "preferred_history_window_days": 90,
+  "machine_theory_strength": 1.0,
+  "diversity_penalty_strength": 1.4,
+  "seat_sources": [
+    {
+      "type": "slo_navi",
+      "hall_id": "11299"
+    },
+    {
+      "type": "min_repo",
+      "tag_url": "https://min-repo.com/tag/%e3%82%a8%e3%82%b9%e3%83%91%e3%82%b9%e6%97%a5%e6%8b%93%e4%b8%8a%e9%87%8e%e6%96%b0%e9%a4%a8/",
+      "max_pages": 5
+    }
+  ],
+  "event_sources": [
+    {
+      "type": "ps_datacloud_schedule",
+      "url": "https://www.ps-datacloud.com/schedule/%E3%82%A8%E3%82%B9%E3%83%91%E3%82%B9%E6%97%A5%E6%8B%93%E4%B8%8A%E9%87%8E%E6%96%B0%E9%A4%A8-151/"
+    },
+    {
+      "type": "calendar_rules"
+    }
+  ],
+  "notes": [
+    "店全体の強日は4のつく日・7のつく日・11日・22日・月日ゾロ目を優先して扱う",
+    "毎月4日は店長就任日、毎月14日は新館の強め日として予測側だけで補正する",
+    "5のつく日はジャグラー寄りの示唆があるが、店全体ではなく機種側で解釈する"
+  ],
+  "calendar_rules": [
+    {
+      "name": "4のつく日",
+      "event_type": "old_event_day",
+      "prior_strength": 0.76,
+      "condition": {
+        "day_of_month": [4, 14, 24]
+      }
+    },
+    {
+      "name": "7のつく日",
+      "event_type": "old_event_day",
+      "prior_strength": 0.79,
+      "condition": {
+        "day_of_month": [7, 17, 27]
+      }
+    },
+    {
+      "name": "11日・22日",
+      "event_type": "old_event_day",
+      "prior_strength": 0.71,
+      "persist_in_events": false,
+      "condition": {
+        "day_of_month": [11, 22]
+      }
+    },
+    {
+      "name": "月と日がゾロ目の日",
+      "event_type": "old_event_day",
+      "prior_strength": 0.68,
+      "condition": {
+        "month_day_equal": true
+      }
+    },
+    {
+      "name": "毎月4日",
+      "event_type": "monthly_feature_day",
+      "prior_strength": 0.74,
+      "condition": {
+        "day_of_month": [4]
+      }
+    },
+    {
+      "name": "店長就任日",
+      "event_type": "manager_day",
+      "prior_strength": 0.82,
+      "condition": {
+        "day_of_month": [4]
+      }
+    },
+    {
+      "name": "毎月14日",
+      "event_type": "monthly_feature_day",
+      "prior_strength": 0.80,
+      "persist_in_events": false,
+      "condition": {
+        "day_of_month": [14]
+      }
+    }
+  ]
+}
